@@ -1,0 +1,319 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeAI - Professional Resume Builder</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f6fa;color:#20283b}
+header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:25px;font-weight:bold;color:#6555e8}
+nav a{margin-left:25px;text-decoration:none;color:#444;font-size:14px}
+button{border:0;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:bold}
+.primary{background:#6555e8;color:white}
+.secondary{background:#eee;color:#333}
+.hero{text-align:center;padding:65px 20px}
+.hero h1{font-size:42px;margin-bottom:15px}
+.hero h1 span{color:#6555e8}
+.hero p{color:#777;font-size:17px;margin-bottom:25px}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:white;padding:25px;border-radius:14px;box-shadow:0 4px 20px #00000008;margin-bottom:25px}
+.upload-box{border:2px dashed #aaa;border-radius:12px;padding:45px;text-align:center;cursor:pointer}
+.upload-box:hover{border-color:#6555e8;background:#faf9ff}
+.upload-box h3{margin:15px 0}
+.upload-box input{display:none}
+.section-title{font-size:24px;margin-bottom:20px}
+.templates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.template{border:2px solid #eee;padding:15px;border-radius:10px;cursor:pointer;text-align:center}
+.template.active{border-color:#6555e8;background:#f8f7ff}
+.template-preview{height:190px;background:#f4f4f4;margin-bottom:12px;padding:15px;text-align:left;overflow:hidden}
+.template-preview h4{font-size:15px;margin-bottom:10px}
+.template-preview p{font-size:9px;color:#777;margin:8px 0}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+input,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:7px}
+textarea{height:80px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+#resumePreview{background:white;min-height:700px;padding:35px;color:#222}
+#resumePreview h1{color:#6555e8;margin-bottom:5px}
+#resumePreview h3{margin-top:20px;border-bottom:1px solid #ddd;padding-bottom:5px}
+#resumePreview p{margin-top:7px;line-height:1.5;font-size:13px}
+.resume-classic h1{color:#222!important}
+.resume-modern{border-left:8px solid #6555e8}
+.resume-minimal h1{color:#111!important}
+.resume-dark{background:#1d2939!important;color:white!important}
+.resume-dark h1{color:#8b80ff!important}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+footer{text-align:center;padding:30px;color:#888}
+@media(max-width:800px){
+.editor{grid-template-columns:1fr}
+.hero h1{font-size:30px}
+nav{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ResumeAI.</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#templates">Templates</a>
+<a href="#builder">Resume Builder</a>
+</nav>
+<button class="primary" onclick="document.getElementById('upload').click()">Create Resume</button>
+</header>
+
+<section class="hero" id="home">
+<h1>Build Your <span>Professional Resume</span></h1>
+<p>Upload your old resume. AI transforms it into a professional resume.</p>
+<button class="primary" onclick="document.getElementById('upload').click()">Upload Existing Resume</button>
+<button class="secondary" onclick="document.getElementById('builder').scrollIntoView()">Create From Scratch</button>
+</section>
+
+<div class="container">
+
+<div class="card">
+<h2 class="section-title">1. Upload Your Existing Resume</h2>
+
+<label class="upload-box" for="upload">
+<div style="font-size:40px">📄</div>
+<h3>Drag & Drop Your Resume Here</h3>
+<p>Upload PDF, DOC or DOCX files</p>
+<br>
+<button class="primary" type="button">Browse Resume</button>
+<input type="file" id="upload" accept=".pdf,.doc,.docx">
+</label>
+
+<p id="fileName" style="margin-top:15px;color:#6555e8"></p>
+
+<div class="actions">
+<button class="primary" onclick="analyzeResume()">Analyze My Resume</button>
+</div>
+<div id="analysis" style="margin-top:20px"></div>
+</div>
+
+<div class="card" id="templates">
+<h2 class="section-title">2. Choose Your Resume Template</h2>
+<div class="templates">
+
+<div class="template active" onclick="selectTemplate(this,'resume-modern')">
+<div class="template-preview">
+<h4 style="color:#6555e8">JOHN DOE</h4>
+<p>Professional Summary</p>
+<hr><p>Work Experience</p><p>Education</p><p>Skills</p>
+</div>
+<b>Modern Professional</b>
+</div>
+
+<div class="template" onclick="selectTemplate(this,'resume-classic')">
+<div class="template-preview">
+<h4 style="text-align:center;color:#222">JOHN DOE</h4>
+<p style="text-align:center">Professional Resume</p>
+<hr><p>Experience</p><p>Education</p><p>Skills</p>
+</div>
+<b>Classic Corporate</b>
+</div>
+
+<div class="template" onclick="selectTemplate(this,'resume-minimal')">
+<div class="template-preview">
+<h4 style="color:#111">JOHN DOE</h4>
+<p>Minimal Resume</p>
+<hr><p>About Me</p><p>Experience</p><p>Education</p>
+</div>
+<b>Minimal ATS</b>
+</div>
+
+<div class="template" onclick="selectTemplate(this,'resume-dark')">
+<div class="template-preview" style="background:#1d2939;color:white">
+<h4 style="color:#9d91ff">JOHN DOE</h4>
+<p style="color:white">Professional Resume</p>
+<hr><p style="color:white">Experience</p><p style="color:white">Education</p>
+</div>
+<b>Executive Dark</b>
+</div>
+
+<div class="template" onclick="selectTemplate(this,'resume-modern')">
+<div class="template-preview">
+<h4 style="color:#16a085">JOHN DOE</h4>
+<p>Creative Resume</p>
+<hr><p>Projects</p><p>Experience</p><p>Skills</p>
+</div>
+<b>Creative</b>
+</div>
+
+<div class="template" onclick="selectTemplate(this,'resume-classic')">
+<div class="template-preview">
+<h4 style="color:#333">JOHN DOE</h4>
+<p>Corporate Professional</p>
+<hr><p>Profile</p><p>Education</p><p>Experience</p>
+</div>
+<b>Business Resume</b>
+</div>
+
+</div>
+</div>
+
+<div class="card" id="builder">
+<h2 class="section-title">3. Edit Your Resume</h2>
+
+<div class="editor">
+
+<div>
+<h3>Personal Information</h3>
+
+<label>Full Name</label>
+<input id="name" placeholder="Enter your full name" oninput="updatePreview()">
+
+<label>Job Title</label>
+<input id="job" placeholder="e.g. Software Engineer" oninput="updatePreview()">
+
+<label>Email</label>
+<input id="email" placeholder="email@example.com" oninput="updatePreview()">
+
+<label>Phone</label>
+<input id="phone" placeholder="+91 9876543210" oninput="updatePreview()">
+
+<label>Location</label>
+<input id="location" placeholder="City, Country" oninput="updatePreview()">
+
+<h3>Professional Summary</h3>
+<textarea id="summary" placeholder="Write your professional summary..." oninput="updatePreview()"></textarea>
+
+<h3>Work Experience</h3>
+<textarea id="experience" placeholder="Company Name | Job Title&#10;Your responsibilities and achievements..." oninput="updatePreview()"></textarea>
+
+<h3>Education</h3>
+<textarea id="education" placeholder="Degree, College, University, Year..." oninput="updatePreview()"></textarea>
+
+<h3>Skills</h3>
+<textarea id="skills" placeholder="HTML, CSS, JavaScript, Communication..." oninput="updatePreview()"></textarea>
+
+<h3>Projects / Certifications</h3>
+<textarea id="projects" placeholder="Your projects and certifications..." oninput="updatePreview()"></textarea>
+
+<div class="actions">
+<button class="primary" onclick="updatePreview()">Update Preview</button>
+<button class="secondary" onclick="improveText()">AI Improve (Demo)</button>
+<button class="primary" onclick="downloadPDF()">Download PDF</button>
+</div>
+</div>
+
+<div>
+<h3 style="margin-bottom:15px">Live Resume Preview</h3>
+
+<div id="resumePreview" class="resume-modern">
+
+<h1 id="p-name">Your Name</h1>
+<p id="p-job">Professional Job Title</p>
+<p id="p-contact">Email | Phone | Location</p>
+
+<h3>PROFESSIONAL SUMMARY</h3>
+<p id="p-summary">Your professional summary will appear here.</p>
+
+<h3>WORK EXPERIENCE</h3>
+<p id="p-experience">Your work experience will appear here.</p>
+
+<h3>EDUCATION</h3>
+<p id="p-education">Your education will appear here.</p>
+
+<h3>SKILLS</h3>
+<p id="p-skills">Your skills will appear here.</p>
+
+<h3>PROJECTS & CERTIFICATIONS</h3>
+<p id="p-projects">Your projects will appear here.</p>
+
+</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 ResumeAI. Build Your Career With Confidence.</p>
+</footer>
+
+<script>
+
+let selectedFile = null;
+
+document.getElementById("upload").addEventListener("change",function(e){
+selectedFile=e.target.files[0];
+if(selectedFile){
+document.getElementById("fileName").innerText="Selected: "+selectedFile.name;
+}
+});
+
+function analyzeResume(){
+if(!selectedFile){
+alert("Please upload your resume first!");
+return;
+}
+document.getElementById("analysis").innerHTML=`
+<div class="card" style="background:#f5f3ff">
+<h3>Resume Uploaded Successfully!</h3>
+<p>Your file: ${selectedFile.name}</p>
+<br>
+<p>AI parsing is not connected in this demo.</p>
+<p>Connect a backend AI and PDF/DOCX parser to extract your existing resume information automatically.</p>
+<br>
+<button class="primary" onclick="document.getElementById('builder').scrollIntoView()">Continue to Resume Editor</button>
+</div>`;
+}
+
+function selectTemplate(el,template){
+document.querySelectorAll(".template").forEach(t=>t.classList.remove("active"));
+el.classList.add("active");
+document.getElementById("resumePreview").className=template;
+}
+
+function updatePreview(){
+
+const get=id=>document.getElementById(id).value;
+
+document.getElementById("p-name").innerText=get("name")||"Your Name";
+document.getElementById("p-job").innerText=get("job")||"Professional Job Title";
+
+document.getElementById("p-contact").innerText=
+[get("email"),get("phone"),get("location")].filter(Boolean).join(" | ")||"Email | Phone | Location";
+
+document.getElementById("p-summary").innerText=get("summary")||"Your professional summary will appear here.";
+document.getElementById("p-experience").innerText=get("experience")||"Your experience will appear here.";
+document.getElementById("p-education").innerText=get("education")||"Your education will appear here.";
+document.getElementById("p-skills").innerText=get("skills")||"Your skills will appear here.";
+document.getElementById("p-projects").innerText=get("projects")||"Your projects will appear here.";
+
+}
+
+function improveText(){
+alert("AI Improvement requires an OpenAI API integration. This is a demo button.");
+}
+
+function downloadPDF(){
+
+updatePreview();
+
+const element=document.getElementById("resumePreview");
+
+const options={
+margin:0.3,
+filename:(document.getElementById("name").value||"My_Resume").replace(/\s+/g,"_")+"_Resume.pdf",
+image:{type:"jpeg",quality:0.98},
+html2canvas:{scale:2,useCORS:true},
+jsPDF:{unit:"in",format:"a4",orientation:"portrait"}
+};
+
+html2pdf().set(options).from(element).save();
+
+}
+
+</script>
+</body>
+</html>
+```
